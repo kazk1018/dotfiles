@@ -1,0 +1,118 @@
+[tools]
+bat = "latest"
+fzf = "latest"
+gh = "latest"
+ghq = "latest"
+jq = "latest"
+node = "latest"
+python = "latest"
+starship = "latest"
+usage = "latest"
+uv = "latest"
+helix = "latest"
+eza = "latest"
+yazi = "latest"
+codex = "latest"
+claude = "latest"
+
+[tasks.gcloud-login]
+description = "Authenticate google cloud"
+run = "gcloud auth login --update-adc"
+
+[settings]
+dotfiles.root = "~/dev/src/github.com/kazk1018/dotfiles/mise"
+
+[settings.ruby]
+compile = true
+
+[tasks.bootstrap]
+description = "Machine setup steps that [bootstrap] cannot declare (run on every `mise bootstrap`)"
+run = '''
+set -e
+
+mkdir -p ~/dev/src
+
+# 起動音を削除
+if [ "$(nvram StartupMute 2>/dev/null | cut -f2)" != "%01" ]; then
+  sudo nvram StartupMute=%01
+fi
+
+# Dockのアプリをすべて削除（初回のみ）
+marker="${XDG_STATE_HOME:-$HOME/.local/state}/mise-bootstrap/dock-cleared"
+if [ ! -e "$marker" ]; then
+  defaults write com.apple.dock persistent-apps -array
+  killall Dock || true
+  mkdir -p "$(dirname "$marker")" && touch "$marker"
+fi
+
+# CapsLockをControlにマッピング（キーボードごとに-arrayで上書きするので何度実行しても同じ）
+ioreg -c AppleEmbeddedKeyboard -r | awk '/"VendorID"/ { v = $NF } /"ProductID"/ { print v "-" $NF "-0" }' |
+while read -r keyboard_id; do
+  defaults -currentHost write -g "com.apple.keyboard.modifiermapping.${keyboard_id}" -array "
+<dict>
+  <key>HIDKeyboardModifierMappingDst</key>
+  <integer>30064771300</integer>
+  <key>HIDKeyboardModifierMappingSrc</key>
+  <integer>30064771129</integer>
+</dict>
+"
+done
+'''
+
+[bootstrap.packages]
+"brew:git" = "latest"
+"brew:mise" = "latest"
+"brew:sheldon" = "latest"
+"brew:zsh" = "latest"
+
+[bootstrap.macos.dock]
+autohide = true
+show_recents = false
+
+[bootstrap.macos.keyboard]
+key_repeat = 2
+initial_key_repeat = 15
+
+[bootstrap.macos.trackpad]
+tap_to_click = true
+
+[bootstrap.macos.defaults."com.apple.dock"]
+mineffect = "scale"
+
+[bootstrap.macos.defaults."com.apple.AppleMultitouchTrackpad"]
+TrackpadRightClick = true
+
+[bootstrap.macos.defaults.NSGlobalDomain]
+AppleShowAllExtensions = true
+"com.apple.trackpad.scaling" = 10.0
+
+[bootstrap.macos.defaults."com.apple.desktopservices"]
+DSDontWriteNetworkStores = true
+DSDontWriteUSBStores = true
+
+[bootstrap.macos.defaults."com.apple.menuextra.battery"]
+ShowPercent = "YES"
+
+[[bootstrap.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.mouse.tapBehavior"
+host = "current"
+value = 1
+
+[bootstrap.hooks]
+post-defaults = "killall Dock || true"
+
+[vars.email]
+prompt = "What is your email address"
+default = ""
+
+[dotfiles]
+"~/.config/mise/config.toml" = {}
+"~/.zshenv" = { source = "~/.config/zsh/.zshenv" }
+"~/.config/zsh/.zshenv" = {}
+"~/.config/zsh/.zshrc" = {}
+"~/.config/git/config" = { mode = "template" }
+"~/.config/ghostty/config" = {}
+"~/.config/helix/config.toml" = {}
+"~/.config/sheldon/plugins.toml" = {}
+"~/.config/starship.toml" = {}
