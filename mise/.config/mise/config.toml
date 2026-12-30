@@ -108,8 +108,7 @@ default = ""
 
 [dotfiles]
 "~/.config/mise/config.toml" = {}
-"~/.zshenv" = { source = "~/.config/zsh/.zshenv" }
-"~/.config/zsh/.zshenv" = {}
+"~/.zshenv" = {}
 "~/.config/zsh/.zshrc" = {}
 "~/.config/git/config" = { mode = "template" }
 "~/.config/ghostty/config" = {}
