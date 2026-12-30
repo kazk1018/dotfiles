@@ -1,20 +1,20 @@
 # dotfiles
 
-managed by [chezmoi](https://www.chezmoi.io/)
+managed by [mise](https://mise.jdx.dev/) (`mise dotfiles` / `mise bootstrap`)
 
 ## File structure
 
 ```bash
 .
-├── .chezmoi.toml.tmpl # basic configurations
-├── dot_config # ~/.config
-│   ├── ghostty
-│   ├── git
-│   ├── helix
-│   ├── mise
-│   ├── sheldon
-│   ├── starship.toml
-│   └── zsh
+├── mise # dotfiles.root (mirrors $HOME)
+│   └── .config
+│       ├── ghostty
+│       ├── git
+│       ├── helix
+│       ├── mise # config.toml: tools, [dotfiles], [bootstrap]
+│       ├── sheldon
+│       ├── starship.toml
+│       └── zsh
 └── README.md
 ```
 
@@ -22,18 +22,22 @@ managed by [chezmoi](https://www.chezmoi.io/)
 
 ### Prerequisites
 
+- [Homebrew](https://brew.sh/)
+- [mise](https://mise.jdx.dev/) (`brew install mise`)
 - Download fonts from [UDEV Gothic 35NFLG](https://github.com/yuru7/udev-gothic)
 
 ### Installation
 
+`dotfiles.root` is fixed to `~/dev/src/github.com/kazk1018/dotfiles/mise`, so clone the repository there.
+
 ```bash
-# install chezmoi in `$PWD/bin`
-# ref: https://www.chezmoi.io/install/#one-line-binary-install
-sh -c "$(curl -fsLS get.chezmoi.io)"
+# clone
+git clone https://github.com/kazk1018/dotfiles.git ~/dev/src/github.com/kazk1018/dotfiles
 
-# initialize
-chezmoi init https://github.com/kazk1018/dotfiles.git
+# link the global mise config
+mkdir -p ~/.config/mise
+ln -s ~/dev/src/github.com/kazk1018/dotfiles/mise/.config/mise/config.toml ~/.config/mise/config.toml
 
-# apply
-chezmoi apply
+# apply (packages, dotfiles, macOS defaults, tools)
+mise bootstrap
 ```
